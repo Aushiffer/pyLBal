@@ -7,7 +7,7 @@ if len(sys.argv) != 3:
     sys.exit(1)
 
 host = sys.argv[1]
-port = sys.argv[2]
+port = int(sys.argv[2])
 
 # Socket TCP com IPv4
 sockfd = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
