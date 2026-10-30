@@ -1,9 +1,13 @@
+#!/bin/python/env
+
+# Talvez seja interessante criar uma classe server
+
 import socket, sys
 
 MAX_LEN = 2048
 QUEUE_LEN = 6
 
-if (len(sys.argv) != 2):
+if len(sys.argv) != 2:
     print(f"Uso: {sys.argv[0]} <porta>")
 
 port = int(sys.argv[1])

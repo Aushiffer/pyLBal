@@ -1,3 +1,7 @@
+#!/bin/python/env
+
+# Talvez seja interessante criar uma classe client
+
 import socket, sys
 
 MAX_LEN = 2048
