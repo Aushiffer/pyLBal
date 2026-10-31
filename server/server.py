@@ -1,32 +1,45 @@
 #!/bin/python/env
 
-# Talvez seja interessante criar uma classe server
-
-import socket, sys
+import socket
 
 MAX_LEN = 2048
 QUEUE_LEN = 6
 
-if len(sys.argv) != 2:
-    print(f"Uso: {sys.argv[0]} <porta>")
+class Server:
+    def __init__(self, port):
+        self.set_port(port)
+        self.__socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
-port = int(sys.argv[1])
-sockfd = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    def get_port(self):
+        return self.__port
 
-sockfd.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-sockfd.bind(("", port))
-sockfd.listen(QUEUE_LEN)
-print("[SERVER]: Aguardando conexões...")
+    def set_port(self, port):
+        if port > 49151 and port < 65536:
+            self.__port = port
 
-while True:
-    connfd, client_addr = sockfd.accept()
-    print(f"[SERVER] Conexão com cliente: {client_addr}")
+    def setopt_socket(self):
+        self.__socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 
-    msg = connfd.recv(MAX_LEN).decode()
-    print(f"[SERVER] msg: {msg}")
+    def bind_socket(self):
+        self.__socket.bind(("", self.__port))
 
-    reply = f"msg accpt - \"{msg}\""
-    connfd.send(reply.encode())
+    def start_listening(self, sz_queue):
+        self.__socket.listen(sz_queue)
+        print(f"[SERVER - PORT {self.__port}]: Aguardando conexões...")
 
-    connfd.close()
-    print("[SERVER] Conexão encerrada\n")
+    def accept_connection(self):
+        connfd, client_addr = self.__socket.accept()
+        print(f"[SERVER - PORT {self.__port}]: Conexão com cliente {client_addr}")
+
+        return (connfd, client_addr)
+
+    def recv_msg(self, connfd):
+        msg_recv = connfd.recv(MAX_LEN).decode()
+
+        return msg_recv
+
+    def send_msg(self, msg, connfd):
+        connfd.send(msg.encode())
+
+    def close_socket(self):
+        self.__socket.close()
