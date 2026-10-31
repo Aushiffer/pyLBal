@@ -21,7 +21,7 @@ class ServerTable:
     def get_status(self):
         return self.__status
 
-    def insert(self, server):
+    def insert(self, server: Server):
         port = server.get_port()
         self.__servers[port] = server.get_host()
         self.__number_conns_servers[port] = 0
