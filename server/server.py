@@ -9,6 +9,7 @@ QUEUE_LEN = 6
 
 if len(sys.argv) != 2:
     print(f"Uso: {sys.argv[0]} <porta>")
+    sys.exit(1)
 
 port = int(sys.argv[1])
 sockfd = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
