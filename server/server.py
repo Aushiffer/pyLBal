@@ -14,8 +14,30 @@ class Server:
         return self.__port
 
     def set_port(self, port):
-        if port > 49151 and port < 65536:
-            self.__port = port
+        if port <= 49151 or port >= 65536:
+            raise ValueError(f"set_port(): {port} não é uma porta válida. Utilize portas em (49152-65535)")
+
+        self.__port = port
+
+    def get_host(self):
+        return self._map_ip()
+
+    @staticmethod
+    def _map_ip():
+        # Usa um socket UDP temporário só para descobrir o IP local da máquina
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+
+        try:
+            # Conexão qualquer
+            sock.connect(("8.8.8.8", 80))
+
+            # Método devolve (ip, porta), pega apenas o IP
+            return sock.getsockname()[0]
+        except OSError:
+            # Loopback como endereço de fallback
+            return "127.0.0.1"
+        finally:
+            sock.close()
 
     def setopt_socket(self):
         self.__socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)

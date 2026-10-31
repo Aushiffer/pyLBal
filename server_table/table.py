@@ -1,6 +1,6 @@
 #!/bin/python/env
 
-import server
+from server import Server
 
 class ServerTable:
     def __init__(self):
@@ -21,11 +21,17 @@ class ServerTable:
     def get_status(self):
         return self.__status
 
-    def insert(self, ip, port):
-        self.__servers.update({port, ip})
+    def insert(self, server):
+        port = server.get_port()
+        self.__servers[port] = server.get_host()
+        self.__number_conns_servers[port] = 0
+        self.__status[port] = "UP"
 
     def remove(self, port):
-        self.__servers.pop(port)
+        self.__number_conns_servers.pop(port)
+        self.__status.pop(port)
+        
+        return self.__servers.pop(port)
 
     def show_table(self):
         print(self.__servers)
