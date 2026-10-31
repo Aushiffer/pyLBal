@@ -20,7 +20,7 @@ class Client:
         self.__host = host
 
     def set_port(self, port):
-        if port > 49152 and port < 65534:
+        if port > 49151 and port < 65536:
             self.__port = port
 
     def estabilish_connection(self):
