@@ -1,6 +1,6 @@
 #!/bin/python/env
 
-from server import Server
+from server.server import Server
 
 class ServerTable:
     def __init__(self):
