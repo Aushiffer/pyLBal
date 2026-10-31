@@ -6,8 +6,8 @@ MAX_LEN = 2048
 
 class Client:
     def __init__(self, host, port):
-        self.__host = host
-        self.__port = port
+        self.set_host(host)
+        self.set_port(port)
         self.__socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
     def get_host(self):
