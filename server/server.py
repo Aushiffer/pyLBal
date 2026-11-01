@@ -17,8 +17,10 @@ class Server:
             Entrada: Uma porta pela qual o servidor irá receber requisições
         """
         self.set_port(port)
+
         # Socket TCP IPv4
         self.__socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self.__socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 
     def get_port(self):
         """
@@ -69,9 +71,6 @@ class Server:
             return "127.0.0.1"
         finally:
             sock.close()
-
-    def setopt_socket(self):
-        self.__socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 
     def bind_socket(self):
         """
