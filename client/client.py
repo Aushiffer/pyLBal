@@ -10,6 +10,9 @@ class Client:
         self.set_port(port)
         self.__socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
+    def __del__(self):
+        self.__socket.close()
+
     def get_host(self):
         return self.__host
 
@@ -35,6 +38,3 @@ class Client:
         reply = self.__socket.recv(MAX_LEN).decode()
 
         return reply
-
-    def close_socket(self):
-        self.__socket.close()
