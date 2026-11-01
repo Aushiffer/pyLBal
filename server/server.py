@@ -24,7 +24,6 @@ class Server:
 
             Fecha o socket e termina a conexão estabelecida
         """
-        print(f"[SERVER - PORT {self.__port}]: Conexão encerrada")
         self.__socket.close()
 
     def get_port(self):
@@ -53,10 +52,10 @@ class Server:
         
             Saída: IPv4 do servidor
         """
-        return self._map_ip()
+        return self.map_ip()
 
     @staticmethod
-    def _map_ip():
+    def map_ip():
         """
             Método estático usado pelo getter do host do servidor
         
@@ -76,6 +75,31 @@ class Server:
             return "127.0.0.1"
         finally:
             sock.close()
+
+    @staticmethod
+    def queue_size(port):
+        """
+            Devolve o estado da fila de conexões de um servidor em escuta na porta dada
+            A consulta é feita no arquivo de sockets TCP IPv4 do Linux (/proc/net/tcp)
+
+            Entrada: Porta para a qual se quer consultar a fila
+            Saída: Número de conexões aguardando accept(), ou None
+                   se não houver socket escutando nessa porta
+        """
+        with open("/proc/net/tcp") as tcp_sockets:
+            next(tcp_sockets)
+
+            for line in tcp_sockets:
+                fields = line.split()
+                local_port = int(fields[1].split(":")[1], 16)
+                state = fields[3]
+
+                if local_port == port and state == "0A":
+                    rx_queue = fields[4].split(":")[1]
+
+                    return int(rx_queue, 16)
+
+        return None
 
     def bind_socket(self):
         """
