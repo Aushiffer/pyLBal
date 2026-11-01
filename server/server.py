@@ -5,10 +5,6 @@ import socket
 class Server:
     """ 
         Classe que representa um servidor
-
-        Lembre-se sempre de usar o método close_socket()
-        após alguma instanciação dessa classe, a fim de
-        evitar futuras ambiguidades com números de porta
     """
     def __init__(self, port):
         """
@@ -21,6 +17,15 @@ class Server:
         # Socket TCP IPv4
         self.__socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.__socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+
+    def __del__(self):
+        """
+            Destrutor do servidor
+
+            Fecha o socket e termina a conexão estabelecida
+        """
+        print(f"[SERVER - PORT {self.__port}]: Conexão encerrada")
+        self.__socket.close()
 
     def get_port(self):
         """
@@ -112,9 +117,3 @@ class Server:
             Envia uma mensagem pela conexão estabelecida
         """
         connfd.send(msg.encode())
-
-    def close_socket(self):
-        """
-            Fecha o socket, terminando a conexão e liberando a porta associada    
-        """
-        self.__socket.close()
