@@ -96,12 +96,12 @@ class Server:
         """
             Estabelece uma conexão
         
-            Saída: Descritor da conexão estabelecida e endereço do host conectado
+            Saída: Descritor da conexão estabelecida
         """
         connfd, client_addr = self.__socket.accept()
         print(f"[SERVER - PORT {self.__port}]: Conexão com cliente {client_addr}")
 
-        return (connfd, client_addr)
+        return connfd
 
     def recv_msg(self, connfd, msg_maxlen):
         """
