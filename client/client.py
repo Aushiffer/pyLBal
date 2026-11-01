@@ -20,8 +20,10 @@ class Client:
         self.__host = host
 
     def set_port(self, port):
-        if port > 49151 and port < 65536:
-            self.__port = port
+        if port <= 49151 or port >= 65536:
+            raise ValueError(f"set_port(): {port} não é uma porta válida. Utilize portas em (49152-65535)")
+    
+        self.__port = port
 
     def estabilish_connection(self):
         self.__socket.connect((self.__host, self.__port))
