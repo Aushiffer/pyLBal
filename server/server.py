@@ -48,7 +48,7 @@ class Server:
 
     def get_host(self):
         """
-            Devolve o IPv4 do servidor instanciado. É um wrapper de _map_ip() (abaixo)
+            Devolve o IPv4 do servidor instanciado. É um wrapper de map_ip() (abaixo)
         
             Saída: IPv4 do servidor
         """
@@ -107,31 +107,26 @@ class Server:
         """
         self.__socket.bind(("", self.__port))
 
-    def start_listening(self, queue_maxlen):
+    def estabilish_connection(self, queue_maxlen):
         """
             Aguarda requisições pelo socket, em uma fila de no máximo sz_queue
 
-            Entrda: Tamanho
+            Entrada: Tamanho máximo da fila de requisições TCP
+            Saída: Descritor da conexão estabelecida
         """
         self.__socket.listen(queue_maxlen)
         print(f"[SERVER - PORT {self.__port}]: Aguardando conexões...")
 
-    def accept_connection(self):
-        """
-            Estabelece uma conexão
-        
-            Saída: Descritor da conexão estabelecida
-        """
         connfd, client_addr = self.__socket.accept()
         print(f"[SERVER - PORT {self.__port}]: Conexão com cliente {client_addr}")
-
+        
         return connfd
 
     def recv_msg(self, connfd, msg_maxlen):
         """
             Recebe uma mensagem pela conexão estabelecida e a devolve
 
-            Entrada: Descritor da conexão estabelecida e tamanho máximo da fila de requisições
+            Entrada: Descritor da conexão estabelecida e tamanho máximo do buffer da mensagem
             Saída: Mensagem recebida pelo socket
         """
         return connfd.recv(msg_maxlen).decode()
