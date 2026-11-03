@@ -109,7 +109,7 @@ class Server:
 
     def estabilish_connection(self, queue_maxlen):
         """
-            Aguarda requisições pelo socket, em uma fila de no máximo sz_queue
+            Aguarda requisições pelo socket, em uma fila de no máximo queue_maxlen
 
             Entrada: Tamanho máximo da fila de requisições TCP
             Saída: Descritor da conexão estabelecida
