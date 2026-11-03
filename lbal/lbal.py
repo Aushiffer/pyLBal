@@ -5,6 +5,7 @@ from server_table.table import ServerTable
 
 LBAL_PORT = 65000
 QUEUE_MAXLEN = 6
+MSG_MAXLEN = 2048
 
 class LoadBalancer:
     def __init__(self, table: ServerTable):
@@ -14,19 +15,10 @@ class LoadBalancer:
         # Socket Cliente <-> LB
         self.__client_listener = Server(LBAL_PORT)
         self.__client_listener.bind_socket()
-        self.__client_listener.estabilish_connection(QUEUE_MAXLEN)
-
-        status = table.get_status()
-
-        for port in status.keys():
-            if status[port] == "UP":
-                self.__server_list.append(Server(port))
-
-    def bind_foreach_server(self):
-        for srv in self.__server_list:
-            srv.bind_socket()
+        self.__client_listener.start_listening(QUEUE_MAXLEN)
 
     def update_server_list(self, table: ServerTable):
+        # LB só mexe em servidores ativos
         self.__server_list = [
             srv for srv in self.__server_list
             if table.get_status()[srv.get_port()] == "UP"
