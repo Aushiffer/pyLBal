@@ -1,7 +1,5 @@
 #!/bin/python/env
 
-# Lembrando: Precisamos de ambas as políticas de Round-Robin e Least Connections à disposição
-
 from server.server import Server
 from server_table.table import ServerTable
 
@@ -19,7 +17,7 @@ class LoadBalancer:
             self.__server_list.append(srv)
             table.insert(srv)
 
-    def setup_foreach_server(self):
+    def bind_foreach_server(self):
         for srv in self.__server_list:
             srv.bind_socket()
 
