@@ -33,7 +33,9 @@ class ServerTable:
         port = server.get_port()
         self.__servers[port] = server.get_host()
         self.__number_conns_servers[port] = 0
-        self.__status[port] = "DOWN"
+
+        # Todos começam ativos e viram DOWN de acordo com alguma regra (não sabemos!!)
+        self.__status[port] = "UP"
 
     def update_status(self, port, status):
         if status == "UP" or status == "DOWN":
