@@ -18,14 +18,6 @@ class Server:
         self.__socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.__socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 
-    def __del__(self):
-        """
-            Destrutor do servidor
-
-            Fecha o socket e termina a conexão estabelecida
-        """
-        self.__socket.close()
-
     def get_port(self):
         """
             Getter da porta do servidor
@@ -107,16 +99,16 @@ class Server:
         """
         self.__socket.bind(("", self.__port))
 
-    def estabilish_connection(self, queue_maxlen):
-        """
-            Aguarda requisições pelo socket, em uma fila de no máximo sz_queue
-
-            Entrada: Tamanho máximo da fila de requisições TCP
-            Saída: Descritor da conexão estabelecida
-        """
+    def start_listening(self, queue_maxlen):
         self.__socket.listen(queue_maxlen)
         print(f"[SERVER - PORT {self.__port}]: Aguardando conexões...")
 
+    def accept_connection(self):
+        """
+            Aguarda requisições pelo socket, em uma fila de no máximo queue_maxlen
+
+            Saída: Descritor da conexão estabelecida pela porta do servidor
+        """
         connfd, client_addr = self.__socket.accept()
         print(f"[SERVER - PORT {self.__port}]: Conexão com cliente {client_addr}")
         
@@ -136,3 +128,6 @@ class Server:
             Envia uma mensagem pela conexão estabelecida
         """
         connfd.send(msg.encode())
+
+    def close_socket(self):
+        self.__socket.close()

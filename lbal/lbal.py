@@ -1,21 +1,28 @@
 #!/bin/python/env
 
-# Lembrando: Precisamos de ambas as políticas de Round-Robin e Least Connections à disposição
-
 from server.server import Server
 from server_table.table import ServerTable
 
-BASE_PORT = 50000
+LBAL_PORT = 65000
+QUEUE_MAXLEN = 6
+MSG_MAXLEN = 2048
 
 class LoadBalancer:
-    def __init__(self, num_srvs, table: ServerTable):
-        self.__server_list = []
+    def __init__(self, table: ServerTable):
+        self.__server_list: list[Server] = []
+        self.__round_robin = 0
 
-        for i in range(num_srvs):
-            srv = Server(BASE_PORT + i)
+        # Primeira inicialização da lista de servidores ativos
+        self.update_server_list(table)
 
-            self.__server_list.append(srv)
-            table.insert(srv)
+        # Socket Cliente <-> LB
+        self.__client_listener = Server(LBAL_PORT)
+        self.__client_listener.bind_socket()
+        self.__client_listener.start_listening(QUEUE_MAXLEN)
 
-    def get_servers(self):
-        return self.__server_list
+    def update_server_list(self, table: ServerTable):
+        # LB só mexe em servidores ativos
+        self.__server_list = [
+            srv for srv in self.__server_list
+            if table.get_status()[srv.get_port()] == "UP"
+        ]
