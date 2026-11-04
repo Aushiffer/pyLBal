@@ -12,6 +12,9 @@ class LoadBalancer:
         self.__server_list: list[Server] = []
         self.__round_robin = 0
 
+        # Primeira inicialização da lista de servidores ativos
+        self.update_server_list(table)
+
         # Socket Cliente <-> LB
         self.__client_listener = Server(LBAL_PORT)
         self.__client_listener.bind_socket()
