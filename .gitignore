@@ -218,3 +218,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# kanban app
+node_modules/
+kanban-app/state.json
