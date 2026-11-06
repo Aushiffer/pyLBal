@@ -372,6 +372,70 @@
   .tab.on { color:var(--text); background:var(--panel2); box-shadow:inset 0 0 0 1px var(--line); }
   .tab.on .fa { color:var(--blue); }
 
+  /* ============ HEADER ORGANIZADO ============ */
+  .app-header {
+    position:sticky; top:0; z-index:60;
+    display:flex; flex-direction:column; align-items:stretch; gap:12px;
+    padding:13px clamp(18px, 2.4vw, 38px) 12px;
+  }
+  .app-header-top, .app-header-sub { display:flex; align-items:center; justify-content:space-between; gap:18px; min-width:0; }
+  .app-header-top { flex-wrap:wrap; }
+  .app-header .brand { flex:1 1 360px; min-width:0; }
+  .app-header .brand h1 { font-size:clamp(16px, 1.35vw, 19px); line-height:1.25; }
+  .app-header .brand small { font-size:11px; line-height:1.45; }
+  .app-header .toolbar { flex:0 1 auto; justify-content:flex-end; flex-wrap:nowrap; gap:8px; }
+  .app-header .ghlink { flex:0 0 auto; padding:7px 10px; font-size:11px; }
+  .app-header .themebtn { flex:0 0 36px; width:36px; height:36px; border-radius:10px; }
+  .app-header .identity { flex:0 1 auto; gap:6px; padding:4px 7px; white-space:nowrap; }
+  .app-header .identity .lbl { display:none; }
+  .app-header .identity .who { width:22px; height:22px; }
+  .app-header .mename { max-width:100px; overflow:hidden; text-overflow:ellipsis; font-size:11px; }
+  .app-header .btn-mini-ghost { padding:4px 6px; font-size:10px; }
+  .app-header-sub { flex-wrap:wrap; row-gap:10px; }
+  .app-header .tabs { flex:0 1 auto; max-width:100%; }
+  .header-status { display:flex; align-items:center; justify-content:flex-end; gap:10px; min-width:0; margin-left:auto; }
+  .app-header .deadline { flex:0 0 auto; padding:6px 11px; }
+  .app-header .deadline .label { max-width:265px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:8px; letter-spacing:.8px; }
+  .app-header .clock { gap:7px; }
+  .app-header .clock .val { font-size:16px; }
+  .app-header .clock .cap { font-size:7px; }
+  .app-header .clock .sep { font-size:14px; }
+  .app-header .progress-wrap { gap:8px; }
+  .app-header .progress-text { font-size:10px; }
+  .app-header .progress-track { width:86px; }
+  @media (max-width:1199px) {
+    .app-header .progress-text { display:none; }
+    .app-header .progress-track { width:70px; }
+    .app-header .deadline .label { max-width:210px; }
+  }
+  @media (max-width:760px) {
+    .app-header { gap:11px; padding:12px 16px; }
+    .app-header-top { align-items:flex-start; gap:10px; }
+    .app-header .brand { flex-basis:100%; }
+    .app-header .brand h1 { font-size:18px; }
+    .app-header .brand small { max-width:100%; font-size:10px; }
+    .app-header .toolbar { width:100%; justify-content:flex-end; }
+    .app-header-sub { align-items:stretch; gap:10px; }
+    .app-header .tabs { order:0; width:100%; justify-content:center; flex-wrap:wrap; border-radius:14px; }
+    .app-header .tab { padding:7px 10px; font-size:11px; }
+    .header-status { width:100%; justify-content:space-between; margin-left:0; }
+    .app-header .deadline { padding:5px 8px; }
+    .app-header .deadline .label { max-width:180px; font-size:7px; }
+    .app-header .clock { gap:5px; }
+    .app-header .clock .val { font-size:14px; }
+    .app-header .progress-track { width:54px; }
+  }
+  @media (max-width:430px) {
+    .app-header .ghlink { gap:5px; padding:7px 8px; }
+    .app-header .ghlink span { font-size:10px; }
+    .app-header .identity { gap:5px; }
+    .app-header .mename { max-width:74px; }
+    .app-header .deadline .label { max-width:145px; }
+    .app-header .clock .cap { font-size:6px; }
+    .app-header .clock .val { font-size:12px; }
+    .app-header .progress-track { width:38px; }
+  }
+
   /* ============ CARREGANDO ============ */
   .loading {
     position:fixed; inset:0; z-index:300;
@@ -447,8 +511,6 @@
   [data-theme="light"] body::before, [data-theme="light"] body::after, [data-theme="light"] .board::before { opacity:.35; }
 
   @media (max-width:760px) {
-    .tabs { order:3; width:100%; justify-content:center; }
-    .toolbar { gap:8px; }
     .login-card { padding:28px 22px 22px; }
     .userpick { flex-direction:column; }
   }

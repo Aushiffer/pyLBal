@@ -245,36 +245,42 @@ function Header({ state, me, theme, setTheme, onLogout, view, setView }) {
   }
 
   return (
-    <header>
-      <div className="brand">
-        <h1><FaSvg id="#i-layers" cls="title-ico" />py<span>LBal</span> Planejamento da Equipe</h1>
-        <small>Trabalho Prático de Redes II CI1061, prof. Giovanni Venâncio, semestre 2026/2</small>
-      </div>
-      <nav className="tabs" aria-label="Seções do projeto">
-        {[
-          ['planejamento', 'Planejamento', '#i-layers'],
-          ['enunciado', 'Enunciado', '#i-book'],
-          ['commits', 'Padrão de Commits', '#i-branch'],
-        ].map(([id, label, ico]) => (
-          <button key={id} className={'tab' + (view === id ? ' on' : '')} onClick={() => setView(id)}>
-            <FaSvg id={ico} />{label}
-          </button>
-        ))}
-      </nav>
-      <div className="toolbar">
+    <header className="app-header">
+      <div className="app-header-top">
+        <div className="brand">
+          <h1><FaSvg id="#i-layers" cls="title-ico" />py<span>LBal</span> Planejamento da Equipe</h1>
+          <small>Trabalho Prático de Redes II CI1061, prof. Giovanni Venâncio, semestre 2026/2</small>
+        </div>
+        <div className="toolbar">
         <a className="ghlink" href="https://github.com/Aushiffer/pyLBal" target="_blank" rel="noopener">
           <FaSvg id="#i-github" /><span>Aushiffer/pyLBal</span><FaSvg id="#i-branch" cls="ext" />
         </a>
-        <Clock />
+        <button className="themebtn" aria-label="Alternar tema" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>
+          <svg id="th-sun" className="fa thico"><use href="#i-sun" /></svg>
+          <svg id="th-moon" className="fa thico"><use href="#i-moon" /></svg>
+        </button>
         <UserBadge me={me} onLogout={onLogout} />
+        </div>
+      </div>
+      <div className="app-header-sub">
+        <nav className="tabs" aria-label="Seções do projeto">
+          {[
+            ['planejamento', 'Planejamento', '#i-layers'],
+            ['enunciado', 'Enunciado', '#i-book'],
+            ['commits', 'Padrão de Commits', '#i-branch'],
+          ].map(([id, label, ico]) => (
+            <button key={id} className={'tab' + (view === id ? ' on' : '')} onClick={() => setView(id)}>
+              <FaSvg id={ico} />{label}
+            </button>
+          ))}
+        </nav>
+        <div className="header-status">
+          <Clock />
         <div className="progress-wrap">
           <span className="progress-text"><b>{done}</b> de <span>{total}</span> concluídas</span>
           <div className="progress-track"><div className="progress-fill" style={{ width: total ? (done / total * 100).toFixed(0) + '%' : '0%' }} /></div>
         </div>
-        <button className="themebtn" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>
-          <svg id="th-sun" className="fa thico"><use href="#i-sun" /></svg>
-          <svg id="th-moon" className="fa thico"><use href="#i-moon" /></svg>
-        </button>
+        </div>
       </div>
     </header>
   );

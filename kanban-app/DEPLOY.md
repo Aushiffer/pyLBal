@@ -9,7 +9,7 @@ Server: servidor Node (server.js) na porta 8787 local do VPS, sem porta exposta 
 cd /home/gustavo/Documentos/Redes 2
 npm --prefix kanban-app run build          # gera public/app.js + public/app.css
 rsync -av --delete --exclude node_modules --exclude .git \
-  kanban-app/ usuario@SEU_VPS:~/pyLBal/kanban-app/
+  kanban-app/ usuario@SEU_VPS:~/kanban-app/
 ```
 
 ## 2. VPS: serviço
@@ -25,7 +25,7 @@ After=network.target
 
 [Service]
 User=SEU_USUARIO
-WorkingDirectory=/home/SEU_USUARIO/pyLBal/kanban-app
+WorkingDirectory=/home/SEU_USUARIO/kanban-app
 ExecStart=/usr/bin/node server.js
 Environment=PORT=8787
 Restart=always
@@ -38,7 +38,7 @@ sudo systemctl daemon-reload && sudo systemctl enable --now kanban
 ```
 
 Mudanças futuras: `rsync` do passo 1 + `sudo systemctl restart kanban`.
-Estado do quadro persiste em `~/pyLBal/kanban-app/state.json` (backup com cp antes de atualizar).
+Estado do quadro persiste em `~/kanban-app/state.json` (backup com cp antes de atualizar).
 
 ## 3. Cloudflare Tunnel (redes2.ripka.win)
 
