@@ -25,6 +25,7 @@ class Monitor:
                 self.update_server_table()
             except Exception as e:
                 print(f"[MONITOR]: Erro de atualização - {e}")
+            
             self.__stop.wait(self.__interval)
 
     def start_thread(self):
