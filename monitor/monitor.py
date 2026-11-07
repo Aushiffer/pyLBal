@@ -1,6 +1,6 @@
 #!/bin/python/env
 
-import threading, time
+import threading
 from server_table.table import ServerTable
 from server.server import Server
 
