@@ -100,19 +100,24 @@ class Server:
         self.__socket.bind(("", self.__port))
 
     def start_listening(self, queue_maxlen):
+        """
+            Coloca o socket em escuta, aguardando requisições
+
+            Entrada: Tamanho máximo da fila de requisições TCP
+        """
         self.__socket.listen(queue_maxlen)
         print(f"[SERVER - PORT {self.__port}]: Aguardando conexões...")
 
     def accept_connection(self):
         """
-            Aguarda requisições pelo socket, em uma fila de no máximo queue_maxlen
+            Aceita uma conexão pendente na fila (bloqueia se não houver nenhuma)
 
-            Saída: Descritor da conexão estabelecida pela porta do servidor
+            Saída: Descritor da conexão estabelecida e endereço do cliente
         """
         connfd, client_addr = self.__socket.accept()
         print(f"[SERVER - PORT {self.__port}]: Conexão com cliente {client_addr}")
         
-        return connfd
+        return (connfd, client_addr)
 
     def recv_msg(self, connfd, msg_maxlen):
         """
