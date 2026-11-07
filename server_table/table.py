@@ -16,10 +16,6 @@ class ServerTable:
     def get_number_conns_servers(self):
         return self.__number_conns_servers
 
-    def set_number_conns_servers(self, port, num_conns):
-        if port in self.__number_conns_servers and num_conns >= 0:
-            self.__number_conns_servers[port] = num_conns
-
     def get_servers(self):
         return self.__servers
 
@@ -39,7 +35,7 @@ class ServerTable:
             Entrada: Porta do servidor
         """
         with self.__lock:
-            self.__number_conns_servers[port] = self.__number_conns_servers.get(port, 0) + 1
+            self.__number_conns_servers[port] += 1
 
     def register_closure(self, port):
         """
@@ -48,7 +44,9 @@ class ServerTable:
             Entrada: Porta do servidor
         """
         with self.__lock:
-            if self.__number_conns_servers.get(port, 0) > 0:
+            num_conns_in_port = self.__number_conns_servers[port]
+
+            if num_conns_in_port > 0:
                 self.__number_conns_servers[port] -= 1
 
     def insert(self, server: Server):
@@ -66,7 +64,7 @@ class ServerTable:
     def show_table(self):
         print("Tabela de servidores: \n")
 
-        for ip, port in self.__servers.items():
-            print(f"{ip}:{port} {self.__status[port]} num_conexoes: {self.__number_conns_servers[port]}")
+        for port, ip in list(self.__servers.items()):
+            print(f"ip:porta: {ip}:{port} | status: {self.__status[port]} | num_conexoes: {self.__number_conns_servers[port]}")
 
-        print(f"Número de conexões ativas no LB: {self.get_number_conns_lbal()}")
+        print(f"Conexões ativas no LB: {self.get_number_conns_lbal()}")
