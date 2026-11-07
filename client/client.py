@@ -21,7 +21,7 @@ class Client:
 
     def set_port(self, port):
         if port <= 49151 or port >= 65536:
-            raise ValueError(f"set_port(): {port} não é uma porta válida. Utilize portas em (49152-65535)")
+            raise ValueError(f"{port} não é uma porta válida. Utilize portas em (49152-65535)")
     
         self.__port = port
 
