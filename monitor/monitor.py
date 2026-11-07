@@ -10,6 +10,8 @@ class Monitor:
         self.__interval = interval
         self.__stop = threading.Event()
 
+        self.update_server_table()
+
     @staticmethod
     def is_up(port):
         return Server.queue_size(port) is not None
