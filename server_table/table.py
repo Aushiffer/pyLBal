@@ -29,13 +29,17 @@ class ServerTable:
     def get_status(self):
         return self.__status
 
+    def set_status(self, port, status):
+        if status == "UP" or status == "DOWN":
+            self.__status[port] = status
+        else:
+            raise ValueError("Valor de status inválido. Use UP/DOWN")
+
     def insert(self, server: Server):
         port = server.get_port()
         self.__servers[port] = server.get_host()
         self.__number_conns_servers[port] = 0
-
-        # Todos começam ativos e viram DOWN de acordo com alguma regra (não sabemos!!)
-        self.__status[port] = "UP"
+        self.__status[port] = "DOWN"
 
     def update_status(self, port, status):
         if status == "UP" or status == "DOWN":
