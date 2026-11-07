@@ -2,28 +2,57 @@
 
 import socket
 
-MAX_LEN = 2048
-QUEUE_LEN = 6
-
 class Server:
+    """ 
+        Classe que representa um servidor
+    """
     def __init__(self, port):
+        """
+            Construtor do servidor
+        
+            Entrada: Uma porta pela qual o servidor irá receber requisições
+        """
         self.set_port(port)
+
+        # Socket TCP IPv4
         self.__socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self.__socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 
     def get_port(self):
+        """
+            Getter da porta do servidor
+        
+            Saída: Porta reservada ao servidor instanciado
+        """
         return self.__port
-
+    
     def set_port(self, port):
+        """
+            Setter da porta do servidor
+        
+            Atribui uma porta válida ao servidor instanciado
+            Se a porta for inválida, devolve ValueError
+        """
         if port <= 49151 or port >= 65536:
-            raise ValueError(f"set_port(): {port} não é uma porta válida. Utilize portas em (49152-65535)")
+            raise ValueError(f"{port} não é uma porta válida. Utilize portas em (49152-65535)")
 
         self.__port = port
 
     def get_host(self):
-        return self._map_ip()
+        """
+            Devolve o IPv4 do servidor instanciado. É um wrapper de map_ip() (abaixo)
+        
+            Saída: IPv4 do servidor
+        """
+        return self.map_ip()
 
     @staticmethod
-    def _map_ip():
+    def map_ip():
+        """
+            Método estático usado pelo getter do host do servidor
+        
+            Saída: IPv4 do servidor. Devolve endereço de loopback em caso de erro
+        """
         # Usa um socket UDP temporário só para descobrir o IP local da máquina
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 
@@ -39,28 +68,70 @@ class Server:
         finally:
             sock.close()
 
-    def setopt_socket(self):
-        self.__socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    @staticmethod
+    def queue_size(port):
+        """
+            Devolve o estado da fila de conexões de um servidor em escuta na porta dada
+            A consulta é feita no arquivo de sockets TCP IPv4 do Linux (/proc/net/tcp)
+
+            Entrada: Porta para a qual se quer consultar a fila
+            Saída: Número de conexões aguardando accept(), ou None
+                   se não houver socket escutando nessa porta
+        """
+        with open("/proc/net/tcp") as tcp_sockets:
+            next(tcp_sockets)
+
+            for line in tcp_sockets:
+                fields = line.split()
+                local_port = int(fields[1].split(":")[1], 16)
+                state = fields[3]
+
+                if local_port == port and state == "0A":
+                    rx_queue = fields[4].split(":")[1]
+
+                    return int(rx_queue, 16)
+
+        return None
 
     def bind_socket(self):
+        """
+            Associa o socket do servidor a sua respectiva porta
+        """
         self.__socket.bind(("", self.__port))
 
-    def start_listening(self, sz_queue):
-        self.__socket.listen(sz_queue)
+    def start_listening(self, queue_maxlen):
+        """
+            Coloca o socket em escuta, aguardando requisições
+
+            Entrada: Tamanho máximo da fila de requisições TCP
+        """
+        self.__socket.listen(queue_maxlen)
         print(f"[SERVER - PORT {self.__port}]: Aguardando conexões...")
 
     def accept_connection(self):
+        """
+            Aceita uma conexão pendente na fila (bloqueia se não houver nenhuma)
+
+            Saída: Descritor da conexão estabelecida e endereço do cliente
+        """
         connfd, client_addr = self.__socket.accept()
         print(f"[SERVER - PORT {self.__port}]: Conexão com cliente {client_addr}")
-
+        
         return (connfd, client_addr)
 
-    def recv_msg(self, connfd):
-        msg_recv = connfd.recv(MAX_LEN).decode()
+    def recv_msg(self, connfd, msg_maxlen):
+        """
+            Recebe uma mensagem pela conexão estabelecida e a devolve
 
-        return msg_recv
+            Entrada: Descritor da conexão estabelecida e tamanho máximo do buffer da mensagem
+            Saída: Mensagem recebida pelo socket
+        """
+        return connfd.recv(msg_maxlen).decode()
 
     def send_msg(self, msg, connfd):
+        """
+            Envia uma mensagem pela conexão estabelecida
+        """
         connfd.send(msg.encode())
 
     def close_socket(self):

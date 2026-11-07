@@ -26,6 +26,12 @@ class ServerTable:
     def get_status(self):
         return self.__status
 
+    def set_status(self, port, status):
+        if status == "UP" or status == "DOWN":
+            self.__status[port] = status
+        else:
+            raise ValueError("Valor de status inválido. Use UP/DOWN")
+
     def register_opening(self, port):
         """
             Registra uma nova conexão ativa no servidor da porta dada
