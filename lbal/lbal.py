@@ -9,7 +9,8 @@ MSG_MAXLEN = 2048
 
 class LoadBalancer:
     def __init__(self, table: ServerTable):
-        self.__server_list: list[Server] = []
+        self.__server_list: list[tuple[str, int]] = []
+        self.__table = table
         self.__round_robin = 0
 
         # Socket Cliente <-> LB
@@ -22,7 +23,32 @@ class LoadBalancer:
 
     def update_server_list(self, table: ServerTable):
         # LB só mexe em servidores ativos
+
+        servers = self.__table.get_servers()
+        status = self.__table.get_status()
+
         self.__server_list = [
-            srv for srv in self.__server_list
-            if table.get_status()[srv.get_port()] == "UP"
+            (servers[port], port)
+            for port in list(servers)
+            if status[port] == "UP"
         ]
+
+    def do_round_robin(self):
+        srv = self.__server_list[self.__round_robin % len(self.__server_list)]
+        self.__round_robin += 1
+
+        return srv
+
+    def do_least_conns(self):
+        conns = self.__table.get_number_conns_servers()
+        srv_least = self.__server_list
+        least_conns = conns.get(srv_least[1])
+
+        for (ip, port) in self.__server_list:
+            num_conns_current = conns.get(port, 0)
+
+            if num_conns_current < least_conns:
+                least_conns = num_conns_current
+                srv_least = (ip, port)
+
+        return srv_least
