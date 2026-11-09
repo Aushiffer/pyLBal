@@ -41,7 +41,8 @@ class LoadBalancer:
     def do_least_conns(self):
         num_conns = self.__table.get_number_conns_servers()
         lc_candidate = self.__server_list[0]
-        least_conns = num_conns.get(lc_candidate[1])
+        lc_candidate_port = lc_candidate[1]
+        least_conns = num_conns.get(lc_candidate_port, 0)
 
         for (ip, port) in self.__server_list:
             num_conns_current = num_conns.get(port, 0)
