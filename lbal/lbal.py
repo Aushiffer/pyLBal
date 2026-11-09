@@ -3,7 +3,7 @@
 from server.server import Server
 from server_table.table import ServerTable
 
-LBAL_PORT = 65000
+LBAL_PORT = 49152
 QUEUE_MAXLEN = 6
 MSG_MAXLEN = 2048
 
