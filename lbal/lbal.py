@@ -19,9 +19,9 @@ class LoadBalancer:
         self.__client_listener.start_listening(QUEUE_MAXLEN)
         
         # Primeira inicialização da lista de servidores ativos
-        self.update_server_list()
+        self.update_server_list(table)
 
-    def update_server_list(self):
+    def update_server_list(self, table: ServerTable):
         # LB só mexe em servidores ativos
 
         servers = self.__table.get_servers()
