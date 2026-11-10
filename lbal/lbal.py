@@ -1,9 +1,11 @@
 #!/bin/python/env
 
+import threading, select
+from client.client import Client
 from server.server import Server
 from server_table.table import ServerTable
 
-LBAL_PORT = 49152
+LBAL_PORT = 65000
 QUEUE_MAXLEN = 6
 MSG_MAXLEN = 2048
 
@@ -33,10 +35,10 @@ class LoadBalancer:
         ]
 
     def do_round_robin(self):
-        srv = self.__server_list[self.__round_robin % len(self.__server_list)]
+        server = self.__server_list[self.__round_robin % len(self.__server_list)]
         self.__round_robin += 1
 
-        return srv
+        return server
 
     def do_least_conns(self):
         num_conns = self.__table.get_number_conns_servers()
@@ -52,3 +54,12 @@ class LoadBalancer:
                 lc_candidate = (ip, port)
 
         return lc_candidate
+
+    def start_client_thread(self, client: Client, server: Server):
+        self.__table.register_opening(server.get_port())
+
+        thr = threading.Thread(target=self.connect_client, args=(client, server),daemon=True)
+        thr.start()
+
+    def connect_client(self, client: Client, server: Server):
+        pass
