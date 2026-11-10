@@ -100,5 +100,22 @@ class LoadBalancer:
 
                     self.__client_listener.send_msg(msg, client)
 
-    def execute(self, policy="rr"):
-        pass
+    def execute(self, policy="roundrobin"):
+        if policy != "roundrobin" and policy != "leastconns":
+            raise ValueError("Política de balanceamento inválida, escolha entre 'roundrobin' ou 'leastconns'")
+
+        try:
+            while True:
+                client, client_addr = self.__client_listener.accept_connection()
+                self.update_server_list()
+
+                if not self.__server_list:
+                    client.close()
+                    continue
+
+                server = self.do_round_robin() if policy == "roundrobin" else self.do_least_conns()
+                print(f"[LBAL]: Cliente {client_addr} conectado com servidor {server}")
+
+                self.start_client_thread(client, server)
+        finally:
+            self.__client_listener.close_socket()
