@@ -55,12 +55,6 @@ class ServerTable:
         self.__number_conns_servers[port] = 0
         self.__status[port] = "DOWN"
 
-    def update_status(self, port, status):
-        if status == "UP" or status == "DOWN":
-            self.__status[port] = status
-        else:
-            raise ValueError("Status inválido, use UP/DOWN")
-
     def show_table(self):
         print("\n\nTabela de servidores:\n\n")
         print(f"ip:porta | status | num_conexoes")
