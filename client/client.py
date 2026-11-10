@@ -16,6 +16,9 @@ class Client:
     def get_port(self):
         return self.__port
 
+    def fileno(self):
+        return self.__socket.fileno()
+
     def set_host(self, host):
         self.__host = host
 
@@ -25,7 +28,7 @@ class Client:
     
         self.__port = port
 
-    def estabilish_connection(self):
+    def establish_connection(self):
         self.__socket.connect((self.__host, self.__port))
 
     def send_msg(self, msg):

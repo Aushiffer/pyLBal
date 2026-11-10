@@ -1,6 +1,6 @@
 #!/bin/python/env
 
-import threading, select
+import threading, select, socket
 from client.client import Client
 from server.server import Server
 from server_table.table import ServerTable
@@ -24,8 +24,6 @@ class LoadBalancer:
         self.update_server_list()
 
     def update_server_list(self):
-        # LB só mexe em servidores ativos
-
         servers = self.__table.get_servers()
 
         self.__server_list = [
@@ -55,11 +53,52 @@ class LoadBalancer:
 
         return lc_candidate
 
-    def start_client_thread(self, client: Client, server: Server):
-        self.__table.register_opening(server.get_port())
+    def start_client_thread(self, client: socket.socket, server: tuple[str, int]):
+        server_host = server[0]
+        server_port = server[1]
 
-        thr = threading.Thread(target=self.connect_client, args=(client, server),daemon=True)
+        self.__table.register_opening(server_port)
+
+        thr = threading.Thread(target=self.connect_client, args=(client, server_host, server_port), daemon=True)
         thr.start()
 
-    def connect_client(self, client: Client, server: Server):
+    def connect_client(self, client: socket.socket, server: Server):
+        server_host = server.get_host()
+        server_port = server.get_port()
+        lb = None
+        
+        try:
+            lb = Client(server_host, server_port) # Client -> LB -> Server
+            lb.establish_connection()
+            self.relay(client, lb)
+        except OSError:
+            pass
+        finally:
+            if lb is not None:
+                lb.close_socket()
+
+            client.close()
+            self.__table.register_closure(server_port)
+
+    def relay(self, client: socket.socket, lb: Client):
+        while True:
+            selected, _, _ = select.select([client, lb], [], [])
+
+            for selection in selected:
+                if selection is client:
+                    msg = self.__client_listener.recv_msg(client, MSG_MAXLEN)
+
+                    if not msg:
+                        return
+
+                    lb.send_msg(msg)
+                else:
+                    msg = lb.recv_msg()
+
+                    if not msg:
+                        return
+
+                    self.__client_listener.send_msg(msg, client)
+
+    def execute(self, policy="rr"):
         pass
