@@ -54,17 +54,16 @@ class LoadBalancer:
         return lc_candidate
 
     def start_client_thread(self, client: socket.socket, server: tuple[str, int]):
-        server_host = server[0]
         server_port = server[1]
 
         self.__table.register_opening(server_port)
 
-        thr = threading.Thread(target=self.connect_client, args=(client, server_host, server_port), daemon=True)
+        thr = threading.Thread(target=self.connect_client, args=(client, server), daemon=True)
         thr.start()
 
-    def connect_client(self, client: socket.socket, server: Server):
-        server_host = server.get_host()
-        server_port = server.get_port()
+    def connect_client(self, client: socket.socket, server: tuple[str, int]):
+        server_host = server[0]
+        server_port = server[1]
         lb = None
         
         try:
