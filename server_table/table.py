@@ -62,9 +62,10 @@ class ServerTable:
             raise ValueError("Status inválido, use UP/DOWN")
 
     def show_table(self):
-        print("Tabela de servidores: \n")
+        print("\n\nTabela de servidores:\n\n")
+        print(f"ip:porta | status | num_conexoes")
 
         for port, ip in list(self.__servers.items()):
-            print(f"ip:porta: {ip}:{port} | status: {self.__status[port]} | num_conexoes: {self.__number_conns_servers[port]}")
+            print(f"{ip}:{port} | {self.__status[port]} |{self.__number_conns_servers[port]}")
 
-        print(f"Conexões ativas no LB: {self.get_number_conns_lbal()}")
+        print(f"\nConexões ativas no LB: {self.get_number_conns_lbal()}")
