@@ -60,6 +60,6 @@ class ServerTable:
         print(f"ip:porta | status | num_conexoes")
 
         for port, ip in list(self.__servers.items()):
-            print(f"{ip}:{port} | {self.__status[port]} |{self.__number_conns_servers[port]}")
+            print(f"{ip}:{port} | {self.__status[port]} | {self.__number_conns_servers[port]}")
 
         print(f"\nConexões ativas no LB: {self.get_number_conns_lbal()}")
