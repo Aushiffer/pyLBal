@@ -81,6 +81,7 @@ class LoadBalancer:
 
     def relay(self, client: socket.socket, lb: Client):
         while True:
+            # Espera apenas por leitura, no primeiro iterável
             selected, _, _ = select.select([client, lb], [], [])
 
             for selection in selected:
