@@ -10,6 +10,8 @@ class Monitor:
         self.__interval = interval
         self.__stop = threading.Event()
 
+        self.update_server_table()
+
     @staticmethod
     def is_up(port):
         return Server.queue_size(port) is not None
@@ -25,6 +27,7 @@ class Monitor:
                 self.update_server_table()
             except Exception as e:
                 print(f"[MONITOR]: Erro de atualização - {e}")
+            
             self.__stop.wait(self.__interval)
 
     def start_thread(self):
