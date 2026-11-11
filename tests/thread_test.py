@@ -6,7 +6,7 @@ QUEUE_MAXLEN = 6
 MSG_MAXLEN = 2048
 INTERVAL = 5
 
-def attend(server, connfd):
+def attend_client(server, connfd):
     """
         Atende um cliente na thread atual, num intervalo definido por INTERVAL
 
@@ -24,7 +24,7 @@ server.start_listening(QUEUE_MAXLEN)
 try:
     while True:
         connfd, addr = server.accept_connection()
-        threading.Thread(target=attend, args=(server, connfd), daemon=True).start()
+        threading.Thread(target=attend_client, args=(server, connfd), daemon=True).start()
 except KeyboardInterrupt:
     pass
 finally:
