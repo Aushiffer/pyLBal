@@ -1,6 +1,6 @@
 #!/bin/python/env
 
-import threading, time
+import threading
 from server_table.table import ServerTable
 from server.server import Server
 
@@ -30,7 +30,7 @@ class Monitor:
             
             self.__stop.wait(self.__interval)
 
-    def start_thread(self):
+    def start_monitor_thread(self):
         thr = threading.Thread(target=self.start_monitoring, daemon=True)
         thr.start()
 
