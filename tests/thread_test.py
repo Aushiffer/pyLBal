@@ -14,7 +14,7 @@ def attend_client(server, connfd):
     """
     with connfd:
         msg = server.recv_msg(connfd, MSG_MAXLEN)
-        time.sleep(INTERVAL) # recebe um cliente a cada 2s
+        time.sleep(INTERVAL) # recebe um cliente a cada 5s
         server.send_msg(f"[{server.get_port()}] {msg}", connfd)
 
 server = Server(int(sys.argv[1]))
