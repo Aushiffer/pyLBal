@@ -100,7 +100,7 @@ class LoadBalancer:
 
                     self.__client_listener.send_msg(msg, client)
 
-    def execute(self, policy="roundrobin"):
+    def execute(self, policy):
         if policy != "roundrobin" and policy != "leastconns":
             raise ValueError("Política de balanceamento inválida, escolha entre 'roundrobin' ou 'leastconns'")
 
