@@ -23,11 +23,23 @@ table = ServerTable()
 for i in range(num_servers):
     table.insert(Server(SERVER_BASE_PORT + i))
 
-table.show_table()
-
 monitor = Monitor(table)
 monitor.update_server_table()
 monitor.start_monitor_thread()
 
+def show_table_in_thread():
+    while True:
+        table.show_table()
+        print("\n")
+        time.sleep(3)
+
+threading.Thread(target=show_table_in_thread, daemon=True).start()
+
 lbal = LoadBalancer(table)
-lbal.execute(bal_policy)
+
+try:
+    lbal.execute(bal_policy)
+except KeyboardInterrupt:
+    pass
+finally:
+    monitor.stop()
