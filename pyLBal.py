@@ -1,5 +1,5 @@
 import sys, threading, time
-from client.client import Client
+from server.server import Server
 from server_table.table import ServerTable
 from lbal.lbal import LoadBalancer
 from monitor.monitor import Monitor
