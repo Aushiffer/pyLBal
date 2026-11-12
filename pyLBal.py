@@ -7,6 +7,7 @@ from lbal.lbal import LoadBalancer
 from monitor.monitor import Monitor
 
 SERVER_BASE_PORT = 60000
+SHOW_TABLE_INTERVAL = 5
 
 if len(sys.argv) != 3:
     print(f"Uso: python3 {sys.argv[0]} <roundrobin | leastconns> <num_servidores>")
@@ -31,7 +32,7 @@ def show_table_in_thread():
     while True:
         table.show_table()
         print("\n")
-        time.sleep(3)
+        time.sleep(SHOW_TABLE_INTERVAL)
 
 threading.Thread(target=show_table_in_thread, daemon=True).start()
 

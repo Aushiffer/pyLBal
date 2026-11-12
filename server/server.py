@@ -109,7 +109,6 @@ class Server:
             Entrada: Tamanho máximo da fila de requisições TCP
         """
         self.__socket.listen(QUEUE_MAXLEN)
-        print(f"[SERVER - PORT {self.__port}]: Aguardando conexões...")
 
     def accept_connection(self):
         """

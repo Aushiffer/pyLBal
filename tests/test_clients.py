@@ -4,7 +4,7 @@ import sys, threading, time
 from client.client import Client
 
 LBAL_PORT = 65000
-START_THREAD_INTERVAL = 3
+START_THREAD_INTERVAL = 1
 THREAD_TIMEOUT = 30
 
 if len(sys.argv) != 2:

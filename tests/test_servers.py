@@ -4,7 +4,7 @@ import sys, threading, time
 
 from server.server import Server
 
-SERVER_TIME = 4
+SERVER_TIME = 10
 
 def attend_client(server: Server, connfd):
     with connfd:
