@@ -1,3 +1,31 @@
 #!/bin/python/env
 
 import sys, threading, time
+from client.client import Client
+
+LBAL_PORT = 65000
+INTERVAL = 3
+
+if len(sys.argv) != 2:
+    print(f"Uso: python3 {sys.argv[0]} <num_clientes>")
+    sys.exit(1)
+
+num_clients = int(sys.argv[1])
+
+def make_request(req):
+    client = Client("127.0.0.1", LBAL_PORT)
+    client.establish_connection()
+    client.send_msg(f"[CLIENT {req}, PORT - {client.get_host()}] Ping")
+    
+    reply = client.recv_msg()
+    client.close_socket()
+
+    if reply:
+        print(reply)
+    else:
+        print(f"[CLIENT {req}] Conexão encerrada")
+
+
+for i in range(num_clients):
+    threading.Thread(target=make_request, args=(i,), daemon=True).start()
+    time.sleep(INTERVAL)

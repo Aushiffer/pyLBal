@@ -11,8 +11,11 @@ LOAD_TIME = 4
 def attend_client(server: Server, connfd):
     with connfd:
         msg = server.recv_msg(connfd, MSG_MAXLEN)
+        print(msg)
+        
+        server.send_msg(f"[SERVER PORT - {server.get_port()}] Pong", connfd)
         time.sleep(LOAD_TIME)
-        server.send_msg(f"[RECV PORT - {server.get_port()}] {msg}", connfd)
+
 
 server = Server(int(sys.argv[1]))
 server.bind_socket()
