@@ -2,7 +2,7 @@
 
 import socket
 
-MAX_LEN = 2048
+MSG_MAXLEN = 2048
 
 class Client:
     def __init__(self, host, port):
@@ -35,7 +35,7 @@ class Client:
         self.__socket.send(msg.encode())
 
     def recv_msg(self):
-        reply = self.__socket.recv(MAX_LEN).decode()
+        reply = self.__socket.recv(MSG_MAXLEN).decode()
 
         return reply
 

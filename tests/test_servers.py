@@ -4,22 +4,20 @@ import sys, threading, time
 
 from server.server import Server
 
-QUEUE_MAXLEN = 6
-MSG_MAXLEN = 2048
-LOAD_TIME = 4
+SERVER_TIME = 4
 
 def attend_client(server: Server, connfd):
     with connfd:
-        msg = server.recv_msg(connfd, MSG_MAXLEN)
+        msg = server.recv_msg(connfd)
         print(msg)
         
         server.send_msg(f"[SERVER PORT - {server.get_port()}] Pong", connfd)
-        time.sleep(LOAD_TIME)
+        time.sleep(SERVER_TIME)
 
 
 server = Server(int(sys.argv[1]))
 server.bind_socket()
-server.start_listening(QUEUE_MAXLEN)
+server.start_listening()
 
 try:
     while True:

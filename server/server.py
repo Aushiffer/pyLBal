@@ -2,6 +2,9 @@
 
 import socket
 
+QUEUE_MAXLEN = 6
+MSG_MAXLEN = 2048
+
 class Server:
     """ 
         Classe que representa um servidor
@@ -99,13 +102,13 @@ class Server:
         """
         self.__socket.bind(("", self.__port))
 
-    def start_listening(self, queue_maxlen):
+    def start_listening(self):
         """
             Coloca o socket em escuta, aguardando requisições
 
             Entrada: Tamanho máximo da fila de requisições TCP
         """
-        self.__socket.listen(queue_maxlen)
+        self.__socket.listen(QUEUE_MAXLEN)
         print(f"[SERVER - PORT {self.__port}]: Aguardando conexões...")
 
     def accept_connection(self):
@@ -119,14 +122,14 @@ class Server:
         
         return (connfd, client_addr)
 
-    def recv_msg(self, connfd, msg_maxlen):
+    def recv_msg(self, connfd):
         """
             Recebe uma mensagem pela conexão estabelecida e a devolve
 
             Entrada: Descritor da conexão estabelecida e tamanho máximo do buffer da mensagem
             Saída: Mensagem recebida pelo socket
         """
-        return connfd.recv(msg_maxlen).decode()
+        return connfd.recv(MSG_MAXLEN).decode()
 
     def send_msg(self, msg, connfd):
         """
