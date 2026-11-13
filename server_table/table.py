@@ -56,7 +56,7 @@ class ServerTable:
         self.__status[port] = "DOWN"
 
     def show_table(self):
-        print("\n\nTabela de servidores:\n\n")
+        print("\n\nTabela de servidores:\n")
         print(f"ip:porta | status | num_conexoes")
 
         for port, ip in list(self.__servers.items()):
