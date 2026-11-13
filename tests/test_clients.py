@@ -4,8 +4,8 @@ import sys, threading, time
 from client.client import Client
 
 LBAL_PORT = 65000
-START_THREAD_INTERVAL = 1
-THREAD_TIMEOUT = 30
+START_THREAD_INTERVAL = 5
+CLIENT_TIME = 10
 
 if len(sys.argv) != 2:
     print(f"Uso: python3 {sys.argv[0]} <num_clientes>")
@@ -20,6 +20,7 @@ def make_request(req):
         client.send_msg(f"[CLIENT {req}, PORT - {client.get_host()}] Ping")
         
         reply = client.recv_msg()
+        time.sleep(CLIENT_TIME)
         client.close_socket()
     
         if reply:

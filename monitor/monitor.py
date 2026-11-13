@@ -5,7 +5,7 @@ from server_table.table import ServerTable
 from server.server import Server
 
 class Monitor:
-    def __init__(self, table: ServerTable, interval=5):
+    def __init__(self, table: ServerTable, interval):
         self.__table = table
         self.__interval = interval
         self.__stop = threading.Event()

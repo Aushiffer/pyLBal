@@ -7,7 +7,8 @@ from lbal.lbal import LoadBalancer
 from monitor.monitor import Monitor
 
 SERVER_BASE_PORT = 60000
-SHOW_TABLE_INTERVAL = 5
+MONITOR_INTERVAL = 3
+SHOW_TABLE_INTERVAL = 2
 
 if len(sys.argv) != 3:
     print(f"Uso: python3 {sys.argv[0]} <roundrobin | leastconns> <num_servidores>")
@@ -24,7 +25,7 @@ table = ServerTable()
 for i in range(num_servers):
     table.insert(Server(SERVER_BASE_PORT + i))
 
-monitor = Monitor(table)
+monitor = Monitor(table, MONITOR_INTERVAL)
 monitor.update_server_table()
 monitor.start_monitor_thread()
 
