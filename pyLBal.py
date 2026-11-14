@@ -1,6 +1,6 @@
 #!/bin/python/env
 
-import sys, threading, time
+import sys, threading, time, logging
 from server.server import Server
 from server_table.table import ServerTable
 from lbal.lbal import LoadBalancer
@@ -17,7 +17,11 @@ if len(sys.argv) != 3:
 bal_policy = sys.argv[1]
 num_servers = int(sys.argv[2])
 
+logger = logging.getLogger(__name__)
+logging.basicConfig(filename="./logs/main.log", encoding="utf-8", level=logging.DEBUG)
+
 if num_servers < 0:
+    logging.error("ValueError de número de servidores")
     raise ValueError("Número inválido de servidores")
 
 table = ServerTable()
@@ -25,8 +29,10 @@ table = ServerTable()
 for i in range(num_servers):
     table.insert(Server(SERVER_BASE_PORT + i))
 
+logger.info("Iniciando monitor")
 monitor = Monitor(table, MONITOR_INTERVAL)
-monitor.update_server_table()
+
+logger.info("Iniciando monitoramento da tabela")
 monitor.start_monitor_thread()
 
 def show_table_in_thread():
@@ -37,11 +43,15 @@ def show_table_in_thread():
 
 threading.Thread(target=show_table_in_thread, daemon=True).start()
 
+logger.info("Iniciando balanceador")
 lbal = LoadBalancer(table)
 
 try:
+    logger.info(f"Executando balanceador com política {bal_policy}")
     lbal.execute(bal_policy)
 except KeyboardInterrupt:
+    logger.warning("Execução interrompida pelo usuário")
     pass
 finally:
+    logger.info("Parando monitoramento e encerrando o programa")
     monitor.stop()
