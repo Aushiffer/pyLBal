@@ -4,7 +4,6 @@ import threading, logging
 from server.server import Server
 
 logger = logging.getLogger(__name__)
-logging.basicConfig(filename="./logs/table.log", encoding="utf-8", level=logging.DEBUG)
 
 class ServerTable:
     def __init__(self):
@@ -27,10 +26,13 @@ class ServerTable:
 
     def set_status(self, port, status):
         if status == "UP" or status == "DOWN":
-            logging.info(f"Status do servidor na porta {port} atualizado de {self.__status[port]} para {status}")
-            self.__status[port] = status
+            prev_status = self.__status[port]
+
+            if prev_status != status:
+                self.__status[port] = status
+                logger.info(f"Status do servidor na porta {port} atualizado de {prev_status} para {status}")
         else:
-            logging.error(f"ValueError, servidor com status inválido [{status}]")
+            logger.error(f"ValueError, servidor com status inválido [{status}]")
             raise ValueError("Valor de status inválido. Use UP/DOWN")
 
     def register_opening(self, port):
@@ -41,7 +43,7 @@ class ServerTable:
         """
         with self.__lock:
             self.__number_conns_servers[port] += 1
-            logging.info(f"+1 conexão aberta para o servidor na porta {port}")
+            logger.info(f"+1 conexão aberta para o servidor na porta {port}")
 
     def register_closure(self, port):
         """
@@ -54,14 +56,14 @@ class ServerTable:
 
             if num_conns_in_port > 0:
                 self.__number_conns_servers[port] -= 1
-                logging.info(f"+1 conexão encerrada para o servidor na porta {port}")
+                logger.info(f"+1 conexão encerrada para o servidor na porta {port}")
 
     def insert(self, server: Server):
         port = server.get_port()
         self.__servers[port] = server.get_host()
         self.__number_conns_servers[port] = 0
         self.__status[port] = "DOWN"
-        logging.info(f"Servidor de host {self.__servers[port]} escutando na porta {port} inserido na tabela")
+        logger.info(f"Servidor de host {self.__servers[port]} escutando na porta {port} inserido na tabela")
 
     def show_table(self):
         print("\nTabela de servidores:\n\n")

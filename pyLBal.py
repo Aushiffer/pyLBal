@@ -1,6 +1,6 @@
 #!/bin/python/env
 
-import sys, threading, time, logging
+import os, sys, threading, time, logging
 from server.server import Server
 from server_table.table import ServerTable
 from lbal.lbal import LoadBalancer
@@ -10,6 +10,20 @@ SERVER_BASE_PORT = 60000
 MONITOR_INTERVAL = 3
 SHOW_TABLE_INTERVAL = 2
 
+def setup_log(name, filename):
+    """
+        Liga o logger de um pacote (e de todos os seus módulos) a um arquivo
+
+        Entrada: Caminho do arquivo de log
+    """
+    handler = logging.FileHandler(filename, encoding="utf-8", delay=True)
+    handler.setFormatter(logging.Formatter("%(asctime)s | %(levelname)s | %(message)s", "%d-%m-%Y %H:%M:%S"))
+
+    logger = logging.getLogger(name)
+    logger.setLevel(logging.DEBUG)
+    logger.addHandler(handler)
+    logger.propagate = False
+
 if len(sys.argv) != 3:
     print(f"Uso: python3 {sys.argv[0]} <roundrobin | leastconns> <num_servidores>")
     sys.exit(1)
@@ -17,10 +31,17 @@ if len(sys.argv) != 3:
 bal_policy = sys.argv[1]
 num_servers = int(sys.argv[2])
 
-logger = logging.getLogger(__name__)
-logging.basicConfig(filename="./logs/main.log", encoding="utf-8", level=logging.DEBUG)
+os.makedirs("./logs", exist_ok=True)
 
-if num_servers < 0:
+for (module, file) in [
+    ("__main__", "./logs/main.log"),
+    ("server_table", "./logs/table.log")
+]:
+    setup_log(module, file)
+
+logger = logging.getLogger(__name__)
+
+if num_servers < 1:
     logging.error("ValueError de número de servidores")
     raise ValueError("Número inválido de servidores")
 
@@ -38,7 +59,6 @@ monitor.start_monitor_thread()
 def show_table_in_thread():
     while True:
         table.show_table()
-        print("\n")
         time.sleep(SHOW_TABLE_INTERVAL)
 
 threading.Thread(target=show_table_in_thread, daemon=True).start()
