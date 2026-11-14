@@ -67,7 +67,7 @@ class LoadBalancer:
         try:
             lb = Client(server_host, server_port) # Client -> LB -> Server
             lb.establish_connection()
-            self.relay(client, lb)
+            self.forward(client, lb)
         except OSError:
             pass
         finally:
@@ -77,7 +77,7 @@ class LoadBalancer:
             client.close()
             self.__table.register_closure(server_port)
 
-    def relay(self, client: socket.socket, lb: Client):
+    def forward(self, client: socket.socket, lb: Client):
         while True:
             # Espera apenas por leitura, no primeiro iterável
             selected, _, _ = select.select([client, lb], [], [])
