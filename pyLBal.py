@@ -10,7 +10,7 @@ SERVER_BASE_PORT = 60000
 MONITOR_INTERVAL = 3
 SHOW_TABLE_INTERVAL = 2
 
-def setup_log(name, filename):
+def config_logger(name, filename):
     """
         Liga o logger de um pacote (e de todos os seus módulos) a um arquivo
 
@@ -37,7 +37,7 @@ for (module, file) in [
     ("__main__", "./logs/main.log"),
     ("server_table", "./logs/table.log")
 ]:
-    setup_log(module, file)
+    config_logger(module, file)
 
 logger = logging.getLogger(__name__)
 
