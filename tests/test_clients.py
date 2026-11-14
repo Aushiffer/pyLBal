@@ -4,8 +4,8 @@ import sys, threading, time
 from client.client import Client
 
 LBAL_PORT = 65000
-START_THREAD_INTERVAL = 5
-CLIENT_TIME = 10
+START_THREAD_INTERVAL = 2
+CLIENT_TIME = 5
 
 if len(sys.argv) != 2:
     print(f"Uso: python3 {sys.argv[0]} <num_clientes>")
