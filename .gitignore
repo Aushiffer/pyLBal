@@ -222,3 +222,6 @@ __marimo__/
 # kanban app
 node_modules/
 kanban-app/state.json
+
+# Log files
+logs/
