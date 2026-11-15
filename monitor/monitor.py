@@ -1,8 +1,10 @@
 #!/bin/python/env
 
-import threading
+import threading, logging
 from server_table.table import ServerTable
 from server.server import Server
+
+logger = logging.getLogger(__name__)
 
 class Monitor:
     def __init__(self, table: ServerTable, interval):
@@ -10,6 +12,7 @@ class Monitor:
         self.__interval = interval
         self.__stop = threading.Event()
 
+        logger.info("Inicializando tabela")
         self.update_server_table()
 
     @staticmethod
@@ -26,13 +29,17 @@ class Monitor:
             try:
                 self.update_server_table()
             except Exception as e:
-                print(f"[MONITOR]: Erro de atualização - {e}")
+                logger.error(f"Exceção {e} capturada")
             
             self.__stop.wait(self.__interval)
 
+        logger.info("Flag __stop ativada")
+
     def start_monitor_thread(self):
+        logger.info("Criando thread de monitoramento")
         thr = threading.Thread(target=self.start_monitoring, daemon=True)
         thr.start()
 
     def stop(self):
+        logger.info("Parando monitoramento")
         self.__stop.set()

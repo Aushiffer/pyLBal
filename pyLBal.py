@@ -12,16 +12,19 @@ SHOW_TABLE_INTERVAL = 2
 
 def config_logger(name, filename):
     """
-        Liga o logger de um pacote (e de todos os seus módulos) a um arquivo
+        Liga o logger de um pacote e seus módulos a um arquivo de saída
 
-        Entrada: Caminho do arquivo de log
+        Entrada: Caminho do arquivo de log de saída
     """
+    # Detalhe: delay=True faz o log ser criado apenas quando houver necessidade de escrita, mas se for False funciona mesmo assim
     handler = logging.FileHandler(filename, encoding="utf-8", delay=True)
     handler.setFormatter(logging.Formatter("%(asctime)s | %(levelname)s | %(message)s", "%d-%m-%Y %H:%M:%S"))
 
     logger = logging.getLogger(name)
     logger.setLevel(logging.DEBUG)
     logger.addHandler(handler)
+
+    # Não propagar para os filhos do logger na hierarquia, a fim de evitar duplicação de logs
     logger.propagate = False
 
 if len(sys.argv) != 3:
@@ -35,7 +38,9 @@ os.makedirs("./logs", exist_ok=True)
 
 for (module, file) in [
     ("__main__", "./logs/main.log"),
-    ("server_table", "./logs/table.log")
+    ("server_table", "./logs/table.log"),
+    ("lbal", "./logs/lbal.log"),
+    ("monitor", "./logs/monitor.log")
 ]:
     config_logger(module, file)
 
@@ -52,8 +57,6 @@ for i in range(num_servers):
 
 logger.info("Iniciando monitor")
 monitor = Monitor(table, MONITOR_INTERVAL)
-
-logger.info("Iniciando monitoramento da tabela")
 monitor.start_monitor_thread()
 
 def show_table_in_thread():
@@ -67,11 +70,10 @@ logger.info("Iniciando balanceador")
 lbal = LoadBalancer(table)
 
 try:
-    logger.info(f"Executando balanceador com política {bal_policy}")
+    logger.info(f"Acionando política {bal_policy}")
     lbal.execute(bal_policy)
 except KeyboardInterrupt:
     logger.warning("Execução interrompida pelo usuário")
     pass
 finally:
-    logger.info("Parando monitoramento e encerrando o programa")
     monitor.stop()
