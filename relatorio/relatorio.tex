@@ -35,10 +35,67 @@
 \maketitle
 
 \section{Introdução}
-% TODO: contexto e objetivo do trabalho (2--3 parágrafos curtos)
+Este trabalho implementa \textbf{pyLBal}, um sistema de balanceamento de cargas
+construído exclusivamente sobre \emph{sockets} TCP da biblioteca padrão de
+Python, sem bibliotecas de rede adicionais. Entre um conjunto de M clientes que
+geram carga e N servidores que a recebem existe um \emph{Load Balancer} (LB)
+concorrente, responsável por distribuir as conexões de forma a evitar a
+sobrecarga de um único servidor e a eliminar o servidor como ponto único de
+falha.
+
+O LB implementa duas políticas de escolha, ativadas uma por vez na
+inicialização: \textbf{Round Robin}, que distribui as conexões de forma
+sequencial e circular entre os servidores disponíveis, e \textbf{Least
+Connections}, que direciona cada nova conexão para o servidor ativo com menos
+conexões abertas no momento.
+
+Como os servidores estão sujeitos a falhas, um sistema de monitoramento
+verifica periodicamente quais servidores estão operantes e atualiza uma
+\emph{tabela de servidores} compartilhada com o LB. Apenas servidores com
+status \texttt{UP} participam da escolha; um servidor que falha é marcado como
+\texttt{DOWN} e, quando recupera, é reintegrado automaticamente ao rodízio.
 
 \section{Descrição do Sistema}
-% TODO: componentes e fluxo de conexões
+O sistema é composto por cinco componentes, todos em Python 3 usando apenas
+\texttt{socket}, \texttt{threading}, \texttt{select}, \texttt{time},
+\texttt{logging} e módulos auxiliares da biblioteca padrão:
+
+\begin{itemize}
+    \item \textbf{Clientes} (\texttt{tests/test\_clients.py}): script que
+    simula M clientes em \emph{threads} paralelas. Cada cliente conhece
+    somente o IP e a porta do LB, conecta-se apenas a ele e permanece enviando
+    dados por K segundos. Um parâmetro opcional sorteia a duração de cada
+    cliente entre 1 e K segundos, produzindo conexões de durações variadas
+    para exercitar a política Least Connections.
+    \item \textbf{Load Balancer} (\texttt{lbal/lbal.py}): escuta na porta 65000
+    e, a cada nova conexão, dispara uma \emph{thread} dedicada que escolhe o
+    servidor pela política ativa e repassa os dados bidirecionalmente com
+    \texttt{select}, até que uma das pontas encerre.
+    \item \textbf{Servidores} (\texttt{server/server.py} +
+    \texttt{tests/test\_servers.py}): cada servidor é um processo independente
+    em escuta na sua porta; atende múltiplos clientes em paralelo (uma
+    \emph{thread} por conexão) e responde com uma mensagem de confirmação
+    (\texttt{Pong}), conforme permitido pelo enunciado.
+    \item \textbf{Sistema de monitoramento} (\texttt{monitor/monitor.py}): em
+    intervalos de 3 segundos, verifica se cada servidor conhecido está em
+    escuta e atualiza a tabela com \texttt{UP} ou \texttt{DOWN}.
+    \item \textbf{Tabela de servidores} (\texttt{server\_table/table.py}):
+    mantém o número total de conexões do LB, a quantidade de conexões de cada
+    servidor, o IP e a porta de cada servidor e o status de cada um. Todas as
+    escritas concorrentes passam por um \texttt{threading.Lock}.
+\end{itemize}
+
+O programa principal (\texttt{pyLBal.py}) inicializa a tabela, sobe o monitor
+em uma \emph{thread} e coloca o LB em execução com a política informada na
+linha de comando. Os servidores são processos separados, inicializados
+manualmente nas portas $60000$ a $60000 + N - 1$ da máquina que roda o
+\texttt{pyLBal.py}.
+
+O fluxo de uma conexão é: o cliente conecta ao LB; o LB consulta a tabela,
+escolhe um servidor ativo pela política e abre uma conexão com ele; daí em
+diante o LB apenas repassa os dados entre cliente e servidor; quando uma das
+pontas encerra, o LB fecha as duas conexões e decrementa o contador de conexões
+do servidor escolhido.
 
 \section{Decisões de Projeto}
 % TODO: concorrência, repasse, monitor, tabela, recuperação
