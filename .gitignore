@@ -222,3 +222,8 @@ __marimo__/
 # kanban app
 node_modules/
 kanban-app/state.json
+
+# artefatos do LaTeX
+relatorio/*.aux
+relatorio/*.log
+relatorio/*.out
