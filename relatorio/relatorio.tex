@@ -98,7 +98,52 @@ pontas encerra, o LB fecha as duas conexões e decrementa o contador de conexõe
 do servidor escolhido.
 
 \section{Decisões de Projeto}
-% TODO: concorrência, repasse, monitor, tabela, recuperação
+
+\textbf{Concorrência no LB e nos servidores.} Tanto o LB quanto os servidores
+usam uma \emph{thread} por conexão, pré-requisito do enunciado. No LB, o
+processo principal fica bloqueado em \texttt{accept()} e cada cliente aceito
+ganha uma \emph{thread} exclusiva; nos servidores, o padrão é o mesmo. Escolhemos
+\emph{threads} em vez de processos porque o estado compartilhado (tabela e
+contadores) fica naturalmente no mesmo espaço de memória.
+
+\textbf{Repasse de dados com \texttt{select}.} Entre cliente e servidor, o LB
+usa \texttt{select.select()} para fazer o repasse bidirecional: o mesmo
+\emph{loop} atende dados vindos do cliente (repassados ao servidor) e respostas
+vindas do servidor (repassadas ao cliente), sem \emph{busy-waiting} e sem
+bloquear uma direção na outra.
+
+\textbf{Monitor via \texttt{/proc/net/tcp}.} Em vez de o monitor abrir uma
+conexão TCP com cada servidor a cada varredura (tráfego de controle extra e
+competição com a fila de \texttt{accept()} dos servidores), ele lê o arquivo
+\texttt{/proc/net/tcp} do Linux e verifica se existe um socket em estado
+\texttt{LISTEN} na porta de cada servidor. Porta em escuta indica servidor
+operante; ausência indica queda. A verificação é barata, periódica (a cada 3
+segundos) e não altera o fluxo de dados.
+
+\textbf{Tabela protegida por \emph{lock}.} A tabela é escrita pelo monitor
+(status) e pelo LB (contadores de conexão) no mesmo processo, então toda
+mutação passa por um \texttt{threading.Lock}. As consultas do LB (lista de
+servidores \texttt{UP}, conexões por servidor) acontecem no momento de cada
+nova conexão, o que mantém a política Least Connections sempre atualizada.
+
+\textbf{Tratamento de falhas e recuperação.} A recuperação de servidores ficou
+distribuída em três mecanismos: (i) o monitor marca \texttt{DOWN} em no máximo
+um intervalo de checagem após uma queda abrupta (ex.: \texttt{kill} no
+processo do servidor); (ii) no momento do despacho, se o \texttt{connect} do
+LB para o servidor escolhido falhar, o servidor é marcado \texttt{DOWN}
+imediatamente (antecipando o monitor) e o LB tenta o próximo servidor ativo
+antes de recusar o cliente; (iii) a lista de servidores ativos é reavaliada a
+cada conexão, então um servidor que volta a escutar é reintegrado ao rodízio
+das duas políticas no intervalo seguinte do monitor. Com todos os servidores
+fora do ar, o cliente recebe a mensagem \texttt{Conexão recusada: Nenhum
+servidor disponível no momento}, em vez de ter a conexão fechada
+silenciosamente.
+
+\textbf{Protocolo de dados.} As mensagens são texto simples em UTF-8, com
+tamanho máximo de 2048 bytes, enviadas em um único \texttt{send()} e
+reinterpretadas com \texttt{recv()}. O servidor não implementa lógica de
+aplicação: responde \texttt{[SERVER PORT - <porta>] Pong} a cada mensagem
+recebida, conforme a liberdade que o enunciado dá.
 
 \section{Execução e Cenários de Teste}
 % TODO: comandos e cenários da defesa
