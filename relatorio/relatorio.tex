@@ -146,12 +146,72 @@ aplicação: responde \texttt{[SERVER PORT - <porta>] Pong} a cada mensagem
 recebida, conforme a liberdade que o enunciado dá.
 
 \section{Execução e Cenários de Teste}
-% TODO: comandos e cenários da defesa
+
+A execução completa, na raiz do repositório, segue três passos. Primeiro o LB,
+que sobe monitor e tabela no mesmo processo:
+
+\begin{lstlisting}
+python3 pyLBal.py leastconns 3
+\end{lstlisting}
+
+Depois, um processo de servidor por porta registrada (em outras abas ou em
+outras máquinas):
+
+\begin{lstlisting}
+PYTHONPATH=. python3 tests/test_servers.py 60000
+PYTHONPATH=. python3 tests/test_servers.py 60001
+\end{lstlisting}
+
+Por último, o gerador de carga, que pode rodar em qualquer máquina, já que o
+cliente só precisa do IP e da porta do LB:
+
+\begin{lstlisting}
+PYTHONPATH=. python3 tests/test_clients.py <ip_lb> 65000 20 10 --aleatorio
+\end{lstlisting}
+
+Os cenários preparados para a defesa exercitem cada aspecto do trabalho:
+
+\begin{enumerate}
+    \item \textbf{Round Robin:} dois servidores \texttt{UP} com carga constante
+    de M clientes; o log do LB mostra os despachos alternando entre as portas.
+    \item \textbf{Least Connections:} carga com \texttt{--aleatorio} (durações
+    variadas); novas conexões convergem para o servidor com menos conexões
+    abertas no momento da escolha.
+    \item \textbf{Falha abrupta:} \texttt{kill} em um dos processos de
+    servidor; a tabela marca \texttt{DOWN} em até 3 segundos e as novas
+    conexões passam a ir apenas para os servidores restantes. Derrubando todos
+    os servidores, o cliente recebe a mensagem de recusa do LB.
+    \item \textbf{Recuperação:} reiniciar o processo do servidor na mesma
+    porta; o monitor o marca \texttt{UP} no intervalo seguinte e ele volta ao
+    rodízio das duas políticas.
+\end{enumerate}
+
+Todos os componentes registram logs com marca de tempo: o LB registra cada
+conexão aceita e o servidor escolhido para ela; o monitor registra o status de
+cada servidor; os clientes registram conexão, quantidade de mensagens enviadas
+e encerramento. Os logs permitem contar quantas conexões cada servidor atendeu
+e reconstruir incidentes de falha e recuperação durante a defesa.
 
 \section{Divisão de Trabalho}
-% TODO: contribuição por integrante
+% TODO (equipe): completar a divisao de trabalho antes da entrega
+\begin{itemize}
+    \item \textbf{Caio de Miranda:} base TCP herdada dos exemplos de aula
+    (classes \texttt{Client} e \texttt{Server}), tabela de servidores com
+    acesso protegido, políticas Round Robin e Least Connections, esqueleto
+    concorrente do LB, monitor via \texttt{/proc/net/tcp} e sistema de logs.
+    \item \textbf{Gustavo:} tratamento de falhas no LB (retry no próximo
+    servidor ativo e recusa com mensagem), gerador de carga M$\times$K com
+    durações sorteadas e documentação (README).
+    \item \textbf{Maria:} TODO
+\end{itemize}
 
 \section{Conclusão}
-% TODO: fechamento
+O sistema implementado atende aos requisitos do enunciado: quantidade N de
+servidores e política configuráveis na inicialização, cliente conectado
+exclusivamente ao LB, LB e servidores concorrentes, monitoramento periódico
+atualizando a tabela, tratamento de falhas com recuperação automática e
+geração de carga suficiente para evidenciar as duas políticas. Todo o código
+usa apenas \emph{sockets} TCP da biblioteca padrão de Python e é executável
+nos servidores do DInf.
 
 \end{document}
