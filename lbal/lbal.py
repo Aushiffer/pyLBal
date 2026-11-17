@@ -51,31 +51,70 @@ class LoadBalancer:
 
         return lc_candidate
 
-    def start_client_thread(self, client: socket.socket, server: tuple[str, int]):
-        server_port = server[1]
-
-        self.__table.register_opening(server_port)
-
-        thr = threading.Thread(target=self.connect_client, args=(client, server), daemon=True)
+    def start_client_thread(self, client: socket.socket, policy: str):
+        thr = threading.Thread(target=self.connect_client, args=(client, policy), daemon=True)
         thr.start()
 
-    def connect_client(self, client: socket.socket, server: tuple[str, int]):
-        server_host = server[0]
-        server_port = server[1]
-        lb = None
-        
-        try:
+    def connect_client(self, client: socket.socket, policy: str):
+        """
+            Estabelece a conexão cliente -> LB -> servidor.
+
+            Tenta conectar ao servidor escolhido pela política; se a conexão
+            falhar, marca o servidor como DOWN na tabela e tenta o próximo
+            servidor ativo. O cliente só é recusado com uma mensagem de erro
+            quando nenhum servidor está de pé.
+        """
+        while True:
+            # Reavalia a lista de servidores a cada tentativa: servidores
+            # marcados como DOWN (pelo monitor ou por falha de conexão)
+            # são pulados, e um servidor recuperado volta ao rodízio.
+            self.update_server_list()
+
+            if not self.__server_list:
+                self.reject_client(client, "Nenhum servidor disponível no momento")
+                return
+
+            server = self.do_round_robin() if policy == "roundrobin" else self.do_least_conns()
+            server_host, server_port = server
             lb = Client(server_host, server_port) # Client -> LB -> Server
-            lb.establish_connection()
-            self.forward(client, lb)
+
+            try:
+                lb.establish_connection()
+            except OSError:
+                lb.close_socket()
+
+                # Marca a falha imediatamente para não reescolher o mesmo
+                # servidor; o monitor confirma o DOWN e reintegra quando
+                # o servidor voltar.
+                self.__table.set_status(server_port, "DOWN")
+                print(f"[LBAL]: Falha ao conectar ao servidor {server}, tentando o próximo")
+                continue
+
+            print(f"[LBAL]: Cliente {client.getpeername()} conectado com servidor {server}")
+            self.__table.register_opening(server_port)
+
+            try:
+                self.forward(client, lb)
+            except OSError:
+                pass
+            finally:
+                lb.close_socket()
+                client.close()
+                self.__table.register_closure(server_port)
+
+            return
+
+    def reject_client(self, client: socket.socket, reason: str):
+        """
+            Envia uma mensagem de erro ao cliente e encerra a conexão,
+            usado quando nenhum servidor está disponível.
+        """
+        try:
+            self.__client_listener.send_msg(f"[LBAL] Conexão recusada: {reason}", client)
         except OSError:
             pass
         finally:
-            if lb is not None:
-                lb.close_socket()
-
             client.close()
-            self.__table.register_closure(server_port)
 
     def forward(self, client: socket.socket, lb: Client):
         while True:
@@ -104,16 +143,7 @@ class LoadBalancer:
 
         try:
             while True:
-                client, client_addr = self.__client_listener.accept_connection()
-                self.update_server_list()
-
-                if not self.__server_list:
-                    client.close()
-                    continue
-
-                server = self.do_round_robin() if policy == "roundrobin" else self.do_least_conns()
-                print(f"[LBAL]: Cliente {client_addr} conectado com servidor {server}")
-
-                self.start_client_thread(client, server)
+                client, _ = self.__client_listener.accept_connection()
+                self.start_client_thread(client, policy)
         finally:
             self.__client_listener.close_socket()
