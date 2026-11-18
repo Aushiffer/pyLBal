@@ -108,6 +108,7 @@ class LoadBalancer:
                 self.update_server_list()
 
                 if not self.__server_list:
+                    self.__client_listener.send_msg("[LBAL] Não existem servidores disponíveis", client)
                     client.close()
                     continue
 
