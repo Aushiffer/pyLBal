@@ -24,7 +24,7 @@ def config_logger(name, filename):
     logger.setLevel(logging.DEBUG)
     logger.addHandler(handler)
 
-    # Não propagar para os filhos do logger na hierarquia, a fim de evitar duplicação de logs
+    # Não propagar para os filhos do logger na hierarquia, a fim de evitar duplicação de logs nos arquivos
     logger.propagate = False
 
 if len(sys.argv) != 3:
@@ -64,6 +64,7 @@ def show_table_in_thread():
         table.show_table()
         time.sleep(SHOW_TABLE_INTERVAL)
 
+# O programa precisa continuar enquanto exibe a tabela
 threading.Thread(target=show_table_in_thread, daemon=True).start()
 
 logger.info("Iniciando balanceador")
@@ -76,4 +77,5 @@ except KeyboardInterrupt:
     logger.warning("Execução interrompida pelo usuário")
     pass
 finally:
+    # Faz monitoramento parar na thread dele
     monitor.stop()

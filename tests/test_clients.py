@@ -17,9 +17,15 @@ def make_request(req):
     client = None
 
     try:
+        # Pelo que foi dito em sala, vai ser tudo na mesma máquina,
+        # então todo cliente usa endereço de loopback
         client = Client("127.0.0.1", LBAL_PORT)
         client.establish_connection()
 
+        # time.monotonic() cria um relógio monotônico (nunca decresce)
+        # então o limite vai ser o instante da instrução somado
+        # com o tempo dado pelo arg. da linha de comando pq a diferença
+        # faz o tempo desejado
         time_limit = time.monotonic() + time_foreach_client
 
         while time.monotonic() < time_limit:
@@ -27,6 +33,7 @@ def make_request(req):
             reply = client.recv_msg()
 
             if not reply:
+                # Assumimos aqui que resposta vazia implica em encerramento
                 print(f"[CLIENT {req}] Conexão encerrada")
                 break
 
@@ -45,7 +52,10 @@ threads = []
 for i in range(num_clients):
     thr = threading.Thread(target=make_request, args=(i,), daemon=True)
     thr.start()
+
+    # Precisa pro join() logo ali embaixo
     threads.append(thr)
 
 for thr in threads:
+    # Garantia de que o programa não encerra antes das threads terminarem de rodar
     thr.join()

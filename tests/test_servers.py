@@ -10,6 +10,12 @@ if len(sys.argv) != 2:
     sys.exit(1)
 
 def attend_client(server: Server, connfd):
+    """
+        Atende um cliente usando um servidor, recebendo uma msg. pela conexão estabelecida
+        e enviando uma msg. de confirmação como resposta
+
+        Entrada: Servidor e um descritor da conexão estabelecida
+    """
     try:
         while True:
             msg = server.recv_msg(connfd)
@@ -25,9 +31,13 @@ def attend_client(server: Server, connfd):
         connfd.close()
 
 def attend_foreach_server(server: Server):
+    """
+        Aceita conexões e atende clientes em uma nova thread. O método será usado em cada
+        um dos servidores, com uma thread para cada.
+    """
     while True:
         try:
-            connfd, addr = server.accept_connection()
+            connfd, _ = server.accept_connection()
         except OSError:
             return
         
@@ -42,10 +52,13 @@ for i in range(num_servers):
     server.start_listening()
     servers.append(server)
 
+    # Cria uma thread para cada servidor atender seus clientes
     threading.Thread(target=attend_foreach_server, args=(server,), daemon=True).start()
 
 try:
     while True:
+        # Pequeno intervalo para não ocorrer broken pipe e melhorar
+        # visualização dos testes
         time.sleep(1)
 except KeyboardInterrupt:
     pass

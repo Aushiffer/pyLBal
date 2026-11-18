@@ -13,7 +13,7 @@ class Server:
         """
             Construtor do servidor
         
-            Entrada: Uma porta pela qual o servidor irá receber requisições
+            Entrada: Porta de escuta do servidor (cuidado com conflitos de porta)
         """
         self.set_port(port)
 
@@ -25,7 +25,7 @@ class Server:
         """
             Getter da porta do servidor
         
-            Saída: Porta reservada ao servidor instanciado
+            Saída: Porta vinculada ao servidor
         """
         return self.__port
     
@@ -33,8 +33,8 @@ class Server:
         """
             Setter da porta do servidor
         
-            Atribui uma porta válida ao servidor instanciado
-            Se a porta for inválida, devolve ValueError
+            Vincula uma porta válida ao servidor instanciado
+            Se a porta for inválida, dispara ValueError
         """
         if port <= 49151 or port >= 65536:
             raise ValueError(f"{port} não é uma porta válida. Utilize portas em (49152-65535)")
@@ -43,7 +43,8 @@ class Server:
 
     def get_host(self):
         """
-            Devolve o IPv4 do servidor instanciado. É um wrapper de map_ip() (abaixo)
+            Getter do host do servidor que devolve o IPv4 do servidor instanciado. 
+            É um wrapper de map_ip() só por padronização
         
             Saída: IPv4 do servidor
         """
@@ -66,7 +67,6 @@ class Server:
             # Método devolve (ip, porta), pega apenas o IP
             return sock.getsockname()[0]
         except OSError:
-            # Loopback como endereço de fallback
             return "127.0.0.1"
         finally:
             sock.close()
@@ -74,10 +74,10 @@ class Server:
     @staticmethod
     def queue_size(port):
         """
-            Devolve o estado da fila de conexões de um servidor em escuta na porta dada
-            A consulta é feita no arquivo de sockets TCP IPv4 do Linux (/proc/net/tcp)
+            Devolve o estado da fila de conexões esperando accept() de um servidor em escuta na porta dada
+            A consulta é feita fazendo parse no arquivo de sockets TCP IPv4 do Linux (/proc/net/tcp)
 
-            Entrada: Porta para a qual se quer consultar a fila
+            Entrada: Porta para a qual se quer consultar a fila de conexões
             Saída: Número de conexões aguardando accept(), ou None
                    se não houver socket escutando nessa porta
         """
@@ -112,7 +112,8 @@ class Server:
 
     def accept_connection(self):
         """
-            Aceita uma conexão pendente na fila (bloqueia se não houver nenhuma)
+            Aceita uma conexão esperando accept() na fila e devolve o descritor desta
+            e o host do cliente
 
             Saída: Descritor da conexão estabelecida e endereço do cliente
         """
@@ -133,8 +134,13 @@ class Server:
     def send_msg(self, msg, connfd):
         """
             Envia uma mensagem pela conexão estabelecida
+
+            Entrada: Msg. e descritor da conexão estabelecida
         """
         connfd.send(msg.encode())
 
     def close_socket(self):
+        """
+            Encerra a conexão por parte do servidor
+        """
         self.__socket.close()
