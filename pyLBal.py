@@ -7,7 +7,7 @@ from lbal.lbal import LoadBalancer
 from monitor.monitor import Monitor
 
 SERVER_BASE_PORT = 60000
-MONITOR_INTERVAL = 3
+MONITOR_INTERVAL = 2
 SHOW_TABLE_INTERVAL = 2
 
 if len(sys.argv) != 3:
@@ -26,13 +26,11 @@ for i in range(num_servers):
     table.insert(Server(SERVER_BASE_PORT + i))
 
 monitor = Monitor(table, MONITOR_INTERVAL)
-monitor.update_server_table()
 monitor.start_monitor_thread()
 
 def show_table_in_thread():
     while True:
         table.show_table()
-        print("\n")
         time.sleep(SHOW_TABLE_INTERVAL)
 
 threading.Thread(target=show_table_in_thread, daemon=True).start()
