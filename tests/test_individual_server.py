@@ -1,0 +1,36 @@
+#!/bin/python/env
+
+import sys, threading, time
+from server.server import Server
+
+if len(sys.argv) != 2:
+    print(f"Uso: python3 -m tests.test_individual_server <porta> (Use apenas portas não-conflitantes dentro do LB)")
+    sys.exit(1)
+
+def attend_client(server: Server, connfd):
+    try:
+        while True:
+            msg = server.recv_msg(connfd)
+
+            if not msg:
+                break
+
+            print(msg)
+            server.send_msg(f"[SERVER, PORT {server.get_port()}] Pong", connfd)
+    except OSError:
+        pass
+    finally:
+        connfd.close()
+
+server = Server(int(sys.argv[1]))
+server.bind_socket()
+server.start_listening()
+
+try:
+    while True:
+        connfd, addr = server.accept_connection()
+        threading.Thread(target=attend_client, args=(server, connfd), daemon=True).start()
+except KeyboardInterrupt:
+    pass
+finally:
+    server.close_socket()
