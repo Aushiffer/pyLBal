@@ -7,7 +7,7 @@ from lbal.lbal import LoadBalancer
 from monitor.monitor import Monitor
 
 SERVER_BASE_PORT = 60000
-MONITOR_INTERVAL = 3
+MONITOR_INTERVAL = 2
 SHOW_TABLE_INTERVAL = 2
 
 def config_logger(name, filename):

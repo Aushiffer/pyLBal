@@ -1,29 +1,54 @@
 #!/bin/python/env
 
 import sys, threading, time
-
 from server.server import Server
 
-SERVER_TIME = 10
+SERVER_BASE_PORT = 60000
+
+if len(sys.argv) != 2:
+    print(f"Uso: python3 -m tests.test_servers <num_servidores>")
+    sys.exit(1)
 
 def attend_client(server: Server, connfd):
-    with connfd:
-        msg = server.recv_msg(connfd)
-        print(msg)
+    try:
+        while True:
+            msg = server.recv_msg(connfd)
+
+            if not msg:
+                break
+
+            print(msg)
+            server.send_msg(f"[SERVER, PORT {server.get_port()}] Pong", connfd)
+    except OSError:
+        pass
+    finally:
+        connfd.close()
+
+def attend_foreach_server(server: Server):
+    while True:
+        try:
+            connfd, addr = server.accept_connection()
+        except OSError:
+            return
         
-        server.send_msg(f"[SERVER PORT - {server.get_port()}] Pong", connfd)
-        time.sleep(SERVER_TIME)
+        threading.Thread(target=attend_client, args=(server, connfd), daemon=True).start()
 
+num_servers = int(sys.argv[1])
+servers: list[Server] = []
 
-server = Server(int(sys.argv[1]))
-server.bind_socket()
-server.start_listening()
+for i in range(num_servers):
+    server = Server(SERVER_BASE_PORT + i)
+    server.bind_socket()
+    server.start_listening()
+    servers.append(server)
+
+    threading.Thread(target=attend_foreach_server, args=(server,), daemon=True).start()
 
 try:
     while True:
-        connfd, addr = server.accept_connection()
-        threading.Thread(target=attend_client, args=(server, connfd), daemon=True).start()
+        time.sleep(1)
 except KeyboardInterrupt:
     pass
 finally:
-    server.close_socket()
+    for server in servers:
+        server.close_socket()

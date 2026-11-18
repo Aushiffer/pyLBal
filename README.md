@@ -1,4 +1,4 @@
-# pyLBal: Trabaho Prático da disciplina de Redes de Computadores 2 (BCC - UFPR)
+# pyLBal: Trabalho Prático da disciplina de Redes de Computadores 2 (BCC - UFPR)
 
 O objetivo é construir um sistema completo de balanceamento de cargas usando apenas sockets TCP puros, sem bibliotecas de rede adicionais. Entre M clientes que geram carga e N servidores que a recebem existe um Load Balancer (LB) concorrente: a cada nova conexão ele consulta a tabela de servidores e escolhe um destino usando a política configurada na inicialização, sendo Round Robin (distribuição sequencial circular) ou Least Connections (o servidor com menos conexões abertas no momento).
 
