@@ -1,6 +1,6 @@
 #!/bin/python/env
 
-import sys, threading, time
+import sys, threading
 from server.server import Server
 
 if len(sys.argv) != 2:
