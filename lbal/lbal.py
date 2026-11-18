@@ -22,7 +22,7 @@ class LoadBalancer:
         self.__client_listener.start_listening()
         
         # Primeira inicialização da lista de servidores ativos
-        logger.info("Inicializando lista de servidores local")
+        logger.info("Inicializando lista de servidores ativos local")
         self.update_server_list()
 
     def update_server_list(self):
@@ -38,7 +38,6 @@ class LoadBalancer:
         server = self.__server_list[self.__round_robin % len(self.__server_list)]
         self.__round_robin += 1
 
-        logger.info(f"Servidor escolhido por roundrobin: {server}; __round_robin atual: {self.__round_robin}")
         return server
 
     def do_least_conns(self):
@@ -54,13 +53,10 @@ class LoadBalancer:
                 least_conns = num_conns_current
                 lc_candidate = (ip, port)
 
-        logger.info(f"Servidor escolhido por leastconns: {lc_candidate}")
         return lc_candidate
 
     def start_client_thread(self, client: socket.socket, server: tuple[str, int]):
         server_port = server[1]
-
-        logger.info(f"Registrando abertura de nova conexão na porta {server_port}")
         self.__table.register_opening(server_port)
 
         thr = threading.Thread(target=self.connect_client, args=(client, server), daemon=True)
@@ -73,11 +69,8 @@ class LoadBalancer:
         
         try:
             lb = Client(server_host, server_port) # Client -> LB -> Server
-
-            logger.info("Fazendo ponte entre cliente e LB")
             lb.establish_connection()
 
-            logger.info("Encaminhando mensagem")
             self.forward(client, lb)
         except OSError:
             pass
@@ -100,7 +93,6 @@ class LoadBalancer:
                     msg = self.__client_listener.recv_msg(client)
 
                     if not msg:
-                        logger.warning("Nada do cliente ao LB, terminando forwarding")
                         return
 
                     lb.send_msg(msg)
@@ -108,7 +100,6 @@ class LoadBalancer:
                     msg = lb.recv_msg()
 
                     if not msg:
-                        logger.warning("Nada do servidor ao LB, terminando forwarding")
                         return
 
                     self.__client_listener.send_msg(msg, client)
@@ -126,10 +117,13 @@ class LoadBalancer:
                 if not self.__server_list:
                     self.__client_listener.send_msg("[LBAL] Não existem servidores disponíveis", client)
                     client.close()
-                    continue
 
+                    logger.info("Lista de servidores do LB vazia")
+                    continue
+                
                 server = self.do_round_robin() if policy == "roundrobin" else self.do_least_conns()
                 logger.info(f"Ponte feita, cliente {client_addr} conectado com servidor {server}")
+                logger.info("Iniciando thread do cliente")
                 self.start_client_thread(client, server)
         finally:
             logger.info("Encerrando ponte entre cliente e servidor")
