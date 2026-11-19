@@ -32,8 +32,7 @@ def attend_client(server: Server, connfd):
 
 def attend_foreach_server(server: Server):
     """
-        Aceita conexões e atende clientes em uma nova thread. O método será usado em cada
-        um dos servidores, com uma thread para cada.
+        Aceita conexões e cria threads para atender vários clientes no mesmo servidor
     """
     while True:
         try:
@@ -52,7 +51,7 @@ for i in range(num_servers):
     server.start_listening()
     servers.append(server)
 
-    # Cria uma thread para cada servidor atender seus clientes
+    # Cada servidor em uma thread, atendendo seus clientes, que por sua vez estão em suas threads
     threading.Thread(target=attend_foreach_server, args=(server,), daemon=True).start()
 
 try:

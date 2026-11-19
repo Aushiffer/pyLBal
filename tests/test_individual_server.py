@@ -8,6 +8,11 @@ if len(sys.argv) != 2:
     sys.exit(1)
 
 def attend_client(server: Server, connfd):
+    """
+        Atende um cliente (descrito por connfd) usando um servidor
+
+        Entrada: Servidor e um descritor da conexão com o cliente
+    """
     try:
         while True:
             msg = server.recv_msg(connfd)
@@ -29,6 +34,8 @@ server.start_listening()
 try:
     while True:
         connfd, addr = server.accept_connection()
+
+        # Uma thread por cliente
         threading.Thread(target=attend_client, args=(server, connfd), daemon=True).start()
 except KeyboardInterrupt:
     pass
