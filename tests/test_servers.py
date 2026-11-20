@@ -25,7 +25,8 @@ def attend_client(server: Server, connfd):
 
             print(msg)
             server.send_msg(f"[SERVER, PORT {server.get_port()}] Pong", connfd)
-    except OSError:
+    except OSError as os_err:
+        print(f"[SERVER, PORT {server.get_port()}, ERRO] {os_err}")
         pass
     finally:
         connfd.close()
